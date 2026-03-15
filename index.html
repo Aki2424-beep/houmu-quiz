@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>経営法務 一問一答</title>
+<style>
+:root{
+  --bg:#0f1923;--surface:#1a2535;--surface2:#243045;--border:#2e3f58;
+  --accent:#3b82f6;--accent-dim:#1d3d6e;--text:#e8edf4;--text2:#8fa3be;--text3:#5a7592;
+  --green:#22c55e;--green-bg:#0f2d1d;--red:#ef4444;--red-bg:#2d0f0f;
+  --amber:#f59e0b;--amber-bg:#2d1f00;--purple:#a78bfa;--teal:#2dd4bf;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:-apple-system,'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif}
+#app{height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+.home-header{padding:calc(var(--safe-t) + 16px) 16px 12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.home-title{font-size:18px;font-weight:700;letter-spacing:.02em}
+.home-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin:10px 0 4px}
+.prog-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.home-body{flex:1;overflow-y:auto;padding:12px 16px;padding-bottom:calc(var(--safe-b) + 12px)}
+.sec-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
+.sec-label:first-child{margin-top:0}
+.mode-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  color:var(--text);font-size:14px;font-weight:500;margin-bottom:8px;cursor:pointer;text-align:left;transition:all .15s}
+.mode-btn:active{background:var(--surface2);transform:scale(.98)}
+.m-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.m-arrow{margin-left:auto;color:var(--text3);font-size:16px}
+.m-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.stats-mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center}
+.stat-val{font-size:20px;font-weight:700;color:var(--accent)}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+.nav-header{display:flex;align-items:center;gap:8px;padding:calc(var(--safe-t) + 12px) 16px 12px;
+  background:var(--surface);border-bottom:1px solid var(--border)}
+.back-btn{width:36px;height:36px;border-radius:8px;background:var(--surface2);border:none;
+  color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-title{font-size:16px;font-weight:600}
+.chapter-list{flex:1;overflow-y:auto;padding:8px 16px;padding-bottom:calc(var(--safe-b) + 8px)}
+.ch-item{display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.ch-item:active{background:var(--surface2)}
+.ch-num{width:32px;height:32px;border-radius:8px;background:var(--accent-dim);color:var(--accent);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:13px;font-weight:500}
+.ch-stats{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ch-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.ch-bar-fill{height:100%;border-radius:2px}
+.ch-pct{font-size:11px;color:var(--text3);min-width:32px;text-align:right}
+.ch-cnt{font-size:11px;color:var(--text3)}
+#filter-modal{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:rgba(0,0,0,.75)}
+#filter-modal.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:0 0 calc(var(--safe-b) + 16px);
+  margin-top:auto;max-height:85vh;display:flex;flex-direction:column}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto}
+.modal-title{font-size:16px;font-weight:600;padding:0 16px 12px;border-bottom:1px solid var(--border)}
+.modal-body{flex:1;overflow-y:auto;padding:12px 16px}
+.modal-actions{display:flex;gap:8px;padding:12px 16px 0}
+.btn-primary{flex:1;height:48px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-secondary{height:48px;padding:0 20px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:12px;font-size:14px;cursor:pointer}
+.slider-val{font-size:28px;font-weight:700;color:var(--accent);text-align:center;margin-bottom:8px}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);cursor:pointer}
+.cat-checkboxes{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.cat-check-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
+.cat-check-item:last-child{border-bottom:none}
+.cat-check-item input{width:16px;height:16px;accent-color:var(--accent)}
+.quiz-header{padding:calc(var(--safe-t) + 8px) 16px 8px;background:var(--surface);border-bottom:1px solid var(--border)}
+.quiz-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.quiz-cat{font-size:11px;color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quiz-cnt{font-size:12px;color:var(--text2);flex-shrink:0;margin-left:8px}
+.q-prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.q-prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.quiz-body{flex:1;overflow-y:auto;padding:12px 16px 4px;display:flex;flex-direction:column;gap:9px}
+.q-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:16px;font-size:15px;line-height:1.7;font-weight:500;min-height:68px}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice-btn{width:100%;padding:13px 14px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;color:var(--text);font-size:14px;line-height:1.5;text-align:left;
+  cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:10px}
+.choice-btn:active:not([disabled]){transform:scale(.98)}
+.ch-lbl{width:22px;height:22px;border-radius:6px;background:var(--surface2);color:var(--text3);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ch-txt{flex:1}
+.choice-btn.correct{background:var(--green-bg);border-color:var(--green)}
+.choice-btn.correct .ch-lbl{background:var(--green);color:#fff}
+.choice-btn.wrong{background:var(--red-bg);border-color:var(--red)}
+.choice-btn.wrong .ch-lbl{background:var(--red);color:#fff}
+.choice-btn.dim{opacity:.35}
+.quiz-footer{padding:8px 16px;padding-bottom:calc(var(--safe-b) + 8px);
+  background:var(--surface);border-top:1px solid var(--border)}
+.bm-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bm-btn{background:none;border:none;font-size:22px;cursor:pointer;padding:4px 8px;color:var(--text3)}
+.bm-btn.on{color:var(--amber)}
+.end-btn{background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:4px 8px}
+.next-btn{width:100%;height:48px;background:var(--accent);color:#fff;border:none;
+  border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;display:none}
+.next-btn.show{display:block}
+.result-banner{border-radius:10px;padding:10px 16px;text-align:center;font-size:14px;font-weight:600;display:none}
+.result-banner.show{display:block}
+.result-banner.ok{background:var(--green-bg);border:1px solid var(--green);color:var(--green)}
+.result-banner.ng{background:var(--red-bg);border:1px solid var(--red);color:var(--red)}
+.ans-reveal{background:var(--surface2);border-radius:10px;padding:10px 14px;font-size:13px;display:none}
+.ans-reveal.show{display:block}
+.ar-lbl{font-size:10px;color:var(--text3);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.ar-val{color:var(--green);font-weight:600;font-size:14px}
+.ar-cat{color:var(--text3);font-size:11px;margin-top:4px}
+.res-body{flex:1;overflow-y:auto;padding:32px 16px;padding-bottom:calc(var(--safe-b) + 16px);
+  display:flex;flex-direction:column;align-items:center}
+.res-icon{font-size:56px;margin-bottom:8px}
+.res-score{font-size:52px;font-weight:800;color:var(--accent)}
+.res-score span{font-size:20px;font-weight:400;color:var(--text3)}
+.res-lbl{font-size:14px;color:var(--text2);margin-top:4px;margin-bottom:28px}
+.res-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.res-actions button{height:48px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.btn-home2{background:var(--surface2);border:1px solid var(--border)!important;color:var(--text)}
+.btn-retry{background:var(--accent);color:#fff}
+.stats-body{flex:1;overflow-y:auto;padding:12px 16px;padding-bottom:calc(var(--safe-b) + 12px)}
+.radar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:16px}
+.radar-title{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:8px;text-align:center;text-transform:uppercase;letter-spacing:.06em}
+canvas#radar{display:block;margin:0 auto}
+.cs-list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.cs-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.cs-item:last-child{border-bottom:none}
+.cs-name{flex:1;font-size:12px}
+.cs-bw{width:80px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.cs-bf{height:100%;border-radius:2px}
+.cs-pct{width:36px;text-align:right;font-size:12px;font-weight:600}
+.export-row{display:flex;gap:8px;margin-top:14px}
+.export-btn{flex:1;height:44px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-size:12px;cursor:pointer}
+.empty-state{text-align:center;padding:32px 20px;color:var(--text3);font-size:14px}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+.screen.active{animation:pop .18s ease-out}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="home" class="screen">
+  <div class="home-header">
+    <div class="home-title">&#9878;&#65039; 経営法務 一問一答</div>
+    <div class="home-sub">中小企業診断士試験</div>
+    <div class="prog-label"><span>全体進捗</span><span id="h-prog-text">0 / 382 問正答</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="h-prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="home-body">
+    <div class="stats-mini">
+      <div class="stat-card"><div class="stat-val" id="h-answered">0</div><div class="stat-lbl">回答済み</div></div>
+      <div class="stat-card"><div class="stat-val" id="h-rate">0%</div><div class="stat-lbl">正答率</div></div>
+      <div class="stat-card"><div class="stat-val" id="h-bm">0</div><div class="stat-lbl">ブックマーク</div></div>
+    </div>
+    <div class="sec-label">学習モード</div>
+    <button class="mode-btn" onclick="showChapterSelect()">
+      <span class="m-icon" style="background:var(--accent-dim);color:var(--accent)">&#128214;</span>
+      <div><div>章を選んで解く</div><div class="m-meta">15章 · 382問</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="startRandom()">
+      <span class="m-icon" style="background:#0f2d1d;color:var(--green)">&#127922;</span>
+      <div><div>ランダム10問</div><div class="m-meta">全範囲からシャッフル</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <div class="sec-label">絞り込みモード</div>
+    <button class="mode-btn" onclick="openFilter('wrong','間違えたまま')">
+      <span class="m-icon" style="background:#2d0f0f;color:var(--red)">&#10060;</span>
+      <div><div>間違えたまま</div><div class="m-meta" id="h-wrong-cnt">直近不正解の問題</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="openFilter('frequent','頻繁に間違える')">
+      <span class="m-icon" style="background:#2d0f0f;color:var(--red)">&#128257;</span>
+      <div><div>頻繁に間違える</div><div class="m-meta">誤答率50%以上・2回以上</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="openFilter('unanswered','未正答')">
+      <span class="m-icon" style="background:#1e1642;color:var(--purple)">&#127358;</span>
+      <div><div>未正答</div><div class="m-meta" id="h-unanswered-cnt">未正解の問題</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="openFilter('bookmark','ブックマーク')">
+      <span class="m-icon" style="background:var(--amber-bg);color:var(--amber)">&#9733;</span>
+      <div><div>ブックマーク</div><div class="m-meta">&#9733;した問題のみ</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="openFilter('topic','論点絞り込み')">
+      <span class="m-icon" style="background:var(--amber-bg);color:var(--amber)">&#128269;</span>
+      <div><div>論点絞り込み</div><div class="m-meta">カテゴリを選んで出題</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <button class="mode-btn" onclick="openFilter('custom','出題数指定')">
+      <span class="m-icon" style="background:var(--surface2);color:var(--text2)">&#127919;</span>
+      <div><div>出題数指定</div><div class="m-meta">スライダーで指定</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+    <div class="sec-label">記録</div>
+    <button class="mode-btn" onclick="showStats()">
+      <span class="m-icon" style="background:#0f2535;color:var(--teal)">&#128202;</span>
+      <div><div>成績・レーダーチャート</div><div class="m-meta">章別定着率</div></div>
+      <span class="m-arrow">&#8250;</span>
+    </button>
+  </div>
+</div>
+
+<div id="chapter-select" class="screen">
+  <div class="nav-header">
+    <button class="back-btn" onclick="showHome()">&#8249;</button>
+    <span class="nav-title">章を選んで解く</span>
+  </div>
+  <div class="chapter-list" id="chapter-list"></div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <span class="quiz-cat" id="q-cat"></span>
+      <span class="quiz-cnt" id="q-cnt"></span>
+    </div>
+    <div class="q-prog-bar"><div class="q-prog-fill" id="q-prog"></div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-box" id="q-text"></div>
+    <div class="result-banner" id="res-banner"></div>
+    <div class="ans-reveal" id="ans-reveal">
+      <div class="ar-lbl">正解</div>
+      <div class="ar-val" id="ar-val"></div>
+      <div class="ar-cat" id="ar-cat"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+  </div>
+  <div class="quiz-footer">
+    <div class="bm-row">
+      <button class="bm-btn" id="bm-btn" onclick="toggleBm()">&#9734;</button>
+      <button class="end-btn" onclick="showHome()">&#215; 終了</button>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">次の問題 →</button>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <div class="nav-header">
+    <button class="back-btn" onclick="showHome()">&#8249;</button>
+    <span class="nav-title">結果</span>
+  </div>
+  <div class="res-body">
+    <div class="res-icon" id="res-icon">&#127881;</div>
+    <div class="res-score" id="res-score">0 <span>/ 10</span></div>
+    <div class="res-lbl" id="res-lbl">問正解</div>
+    <div class="res-actions">
+      <button class="btn-home2" onclick="showHome()">&#127968; ホーム</button>
+      <button class="btn-retry" onclick="retrySession()">&#128260; もう一度</button>
+    </div>
+  </div>
+</div>
+
+<div id="stats" class="screen">
+  <div class="nav-header">
+    <button class="back-btn" onclick="showHome()">&#8249;</button>
+    <span class="nav-title">成績・チャート</span>
+  </div>
+  <div class="stats-body">
+    <div class="radar-wrap">
+      <div class="radar-title">章別 定着率</div>
+      <canvas id="radar" width="320" height="280"></canvas>
+    </div>
+    <div class="cs-list" id="cs-list"></div>
+    <div class="export-row">
+      <button class="export-btn" onclick="exportData()">&#128228; 書き出し</button>
+      <button class="export-btn" onclick="importData()">&#128229; 読込み</button>
+      <button class="export-btn" style="color:var(--red)" onclick="resetData()">&#128465; リセット</button>
+    </div>
+  </div>
+</div>
+
+<div id="filter-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">絞り込み</div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeFilter()">キャンセル</button>
+      <button class="btn-primary" onclick="startFilter()">スタート</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+
+var QS=[{"id": 0, "q": "権利能力とは何の主体となれる地位のことか", "a": "権利義務", "cat": "第1章 民法｜権利能力"}, {"id": 1, "q": "民法上、権利能力を持つのは自然人と何か", "a": "法人", "cat": "第1章 民法｜権利能力"}, {"id": 2, "q": "民法上、無効とは最初から法律上の何が生じないことをいうか", "a": "効果", "cat": "第1章 民法｜無効と取消し"}, {"id": 3, "q": "取消しは取り消すまでは何か", "a": "有効", "cat": "第1章 民法｜無効と取消し"}, {"id": 4, "q": "取消しは取り消した場合はどうなるか", "a": "将来にわたって無効", "cat": "第1章 民法｜無効と取消し"}, {"id": 5, "q": "行為能力のない、または不十分な者を何と呼ぶか", "a": "制限行為能力者", "cat": "第1章 民法｜意思能力と行為能力"}, {"id": 6, "q": "制限行為能力者が行った行為は原則として何ができるか", "a": "取り消す", "cat": "第1章 民法｜意思能力と行為能力"}, {"id": 7, "q": "制限行為能力者の類型を4つ挙げよ", "a": "未成年者・成年被後見人・被保佐人・被補助人", "cat": "第1章 民法｜意思能力と行為能力"}, {"id": 8, "q": "民法上、善意とはある事情をどういうことか", "a": "知らないこと", "cat": "第1章 民法｜意思表示（善意・悪意）"}, {"id": 9, "q": "民法上、悪意とはある事情をどういうことか", "a": "知っていること", "cat": "第1章 民法｜意思表示（善意・悪意）"}, {"id": 10, "q": "意思の不存在の3つを答えよ", "a": "心裡留保・通謀虚偽表示・錯誤", "cat": "第1章 民法｜意思表示（意思の不存在）"}, {"id": 11, "q": "瑕疵ある意思表示の2つを答えよ", "a": "詐欺・強迫", "cat": "第1章 民法｜意思表示（瑕疵ある意思表示）"}, {"id": 12, "q": "通謀虚偽表示とは相手方と通じて行った何の意思表示か", "a": "虚偽（ウソ）", "cat": "第1章 民法｜意思表示（通謀虚偽表示）"}, {"id": 13, "q": "通謀虚偽表示の意思表示は何か", "a": "当然無効", "cat": "第1章 民法｜意思表示（通謀虚偽表示）"}, {"id": 14, "q": "通謀虚偽表示は誰に無効を主張できないか", "a": "善意の第三者", "cat": "第1章 民法｜意思表示（通謀虚偽表示）"}, {"id": 15, "q": "表示行為に対する何が欠けることを錯誤というか", "a": "内心的効果意思", "cat": "第1章 民法｜意思表示（錯誤）"}, {"id": 16, "q": "錯誤は法律行為の目的または何に照らし重要な錯誤が必要か", "a": "社会通念", "cat": "第1章 民法｜意思表示（錯誤）"}, {"id": 17, "q": "錯誤が認められるには表意者がどのような状態であることが必要か", "a": "善意・無重過失", "cat": "第1章 民法｜意思表示（錯誤）"}, {"id": 18, "q": "錯誤が認められる場合、意思表示はどうなるか", "a": "取消可能", "cat": "第1章 民法｜意思表示（錯誤）"}, {"id": 19, "q": "詐欺の場合、売主Aは意思表示を何できるか", "a": "取り消す", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 20, "q": "強迫の場合、第三者Cが出現しても売主AはCに何できるか", "a": "対抗できる", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 21, "q": "詐欺の場合、善意の第三者Cが出現したらAはCに何できるか", "a": "対抗できない", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 22, "q": "詐欺・強迫で設定例として挙げられる担保物権は何か", "a": "抵当権", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 23, "q": "第三者Dが詐欺した場合、BはAに何の勝ち負けか", "a": "B の勝ち", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 24, "q": "第三者Dが強迫した場合、BはAに何の勝ち負けか", "a": "B の負け", "cat": "第1章 民法｜意思表示（詐欺・強迫）"}, {"id": 25, "q": "代理とは代理人が相手にした意思表示が直接本人にどうなる制度か", "a": "帰属", "cat": "第1章 民法｜代理"}, {"id": 26, "q": "代理の2種類を答えよ", "a": "法定代理・任意代理", "cat": "第1章 民法｜代理"}, {"id": 27, "q": "無権代理とは誰が勝手に代理行為をすることか", "a": "代理権のない者", "cat": "第1章 民法｜代理（無権代理）"}, {"id": 28, "q": "無権代理は原則何か", "a": "原則無効", "cat": "第1章 民法｜代理（無権代理）"}, {"id": 29, "q": "無権代理は本人が何した場合に有効となるか", "a": "追認", "cat": "第1章 民法｜代理（無権代理）"}, {"id": 30, "q": "無権代理の追認の効力はいつに遡るか", "a": "契約の時", "cat": "第1章 民法｜代理（無権代理）"}, {"id": 31, "q": "代理人は何者でも可能か", "a": "制限能力者", "cat": "第1章 民法｜代理"}, {"id": 32, "q": "代理人が制限能力者の場合、本人は代理人の制限能力を理由に何できないか", "a": "契約を取り消す", "cat": "第1章 民法｜代理"}, {"id": 33, "q": "代理人が制限能力者の場合の例外は誰か", "a": "法定代理人", "cat": "第1章 民法｜代理"}, {"id": 34, "q": "権限のない代理人が可能な行為3つを答えよ", "a": "保存行為・利用行為・改良行為", "cat": "第1章 民法｜代理"}, {"id": 35, "q": "代理人自らが契約相手となることを何というか", "a": "自己契約", "cat": "第1章 民法｜代理（自己契約・双方代理）"}, {"id": 36, "q": "自己契約は原則どうか", "a": "原則不可", "cat": "第1章 民法｜代理（自己契約・双方代理）"}, {"id": 37, "q": "自己契約が有効となる条件は何か", "a": "事前または事後の承諾", "cat": "第1章 民法｜代理（自己契約・双方代理）"}, {"id": 38, "q": "代理人が双方の代理人となるには何が必要か", "a": "両者の許諾", "cat": "第1章 民法｜代理（自己契約・双方代理）"}, {"id": 39, "q": "表見代理とは無権代理でありながら何と同じ代理効果が本人に帰属するか", "a": "有権代理", "cat": "第1章 民法｜代理（表見代理）"}, {"id": 40, "q": "表見代理が成立するには相手方がどのような状態である必要があるか", "a": "善意無過失", "cat": "第1章 民法｜代理（表見代理）"}, {"id": 41, "q": "無権代理について悪意の相手方に認められる権利は何か", "a": "催告", "cat": "第1章 民法｜代理（無権代理・相手方保護）"}, {"id": 42, "q": "無権代理について善意有過失の相手方に認められる権利2つを答えよ", "a": "催告・取消", "cat": "第1章 民法｜代理（無権代理・相手方保護）"}, {"id": 43, "q": "無権代理について善意無過失の相手方に認められる権利3つを答えよ", "a": "催告・取消・履行請求・損害賠償請求", "cat": "第1章 民法｜代理（無権代理・相手方保護）"}, {"id": 44, "q": "条件とは法律行為の発生または消滅を将来の何にかかわらせるものか", "a": "不確定な事実", "cat": "第1章 民法｜条件・期限"}, {"id": 45, "q": "法律行為の発生に係る条件を何というか", "a": "停止条件", "cat": "第1章 民法｜条件・期限"}, {"id": 46, "q": "法律行為の消滅に係る条件を何というか", "a": "解除条件", "cat": "第1章 民法｜条件・期限"}, {"id": 47, "q": "時効とはある状態が一定期間続いた場合、事実の何と違ってもその状態を認める制度か", "a": "権利関係", "cat": "第1章 民法｜時効"}, {"id": 48, "q": "時効により権利（主に所有権等）を取得するものを何というか", "a": "取得時効", "cat": "第1章 民法｜時効"}, {"id": 49, "q": "時効により権利（主に債権等）が消滅するものを何というか", "a": "消滅時効", "cat": "第1章 民法｜時効"}, {"id": 50, "q": "取得時効の要件：善意無過失の場合、何年の占有が必要か", "a": "10年", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 51, "q": "取得時効の要件：悪意有過失の場合、何年の占有が必要か", "a": "20年", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 52, "q": "取得時効における占有はどのような意思を持って行われる必要があるか", "a": "所有の意思", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 53, "q": "取得時効における善意の判断はいつのみでよいか", "a": "占有開始時", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 54, "q": "取得時効は賃借人による占有でも良いか", "a": "良い（賃借人の占有でも可）", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 55, "q": "取得時効は他人の占有も引き継げるか", "a": "引き継げる", "cat": "第1章 民法｜時効（取得時効）"}, {"id": 56, "q": "消滅時効の要件：権利行使可能であることを知ったときから何年か", "a": "5年間", "cat": "第1章 民法｜時効（消滅時効）"}, {"id": 57, "q": "消滅時効が完成するには何と完成猶予が無いことが必要か", "a": "更新", "cat": "第1章 民法｜時効（消滅時効）"}, {"id": 58, "q": "請負契約とは当事者の一方がある仕事を完成させることを約束し、相手方がその結果に対して何を支払うことを約束する契約か", "a": "報酬", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 59, "q": "請負契約は何契約か（有償・無償）", "a": "諾成契約", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 60, "q": "請負の契約目的は何か", "a": "仕事の完成", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 61, "q": "委任の契約目的は何か", "a": "事務の処理", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 62, "q": "請負の責任は何か", "a": "契約不適合責任", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 63, "q": "委任の責任は何か", "a": "善管注意義務", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 64, "q": "売買・使用貸借・賃貸借・寄託・請負・委任・和解・交換・贈与契約のうち諾成契約を全て挙げよ", "a": "売買契約・賃貸借契約・請負契約・委任契約・和解契約・交換契約・贈与契約", "cat": "第2章 債権・契約｜典型契約（請負・委任）"}, {"id": 65, "q": "定型約款とは定型取引において事業者等が準備した何の総体のことか", "a": "条項", "cat": "第2章 債権・契約｜定型約款"}, {"id": 66, "q": "ファイナンスリースとはリース会社がユーザーに使用収益権を設定した目的物の何をサプライヤーから取得し、これをユーザーに使用収益させる契約か", "a": "所有権", "cat": "第2章 債権・契約｜典型契約以外（ファイナンスリース）"}, {"id": 67, "q": "人的保証として代表的なものは何か", "a": "保証契約", "cat": "第2章 債権・契約｜保証"}, {"id": 68, "q": "保証契約は何でなされない限り無効か", "a": "書面", "cat": "第2章 債権・契約｜保証"}, {"id": 69, "q": "個人が事業用融資に対して保証する場合には何による意思表示が必要か", "a": "公正証書", "cat": "第2章 債権・契約｜保証（個人保証・根保証）"}, {"id": 70, "q": "個人が根保証契約に保証人になる場合、何を定めなければ保証契約は無効か", "a": "極度額", "cat": "第2章 債権・契約｜保証（個人保証・根保証）"}, {"id": 71, "q": "保証契約とAB間の金銭貸借契約の関係は何か", "a": "独立した契約", "cat": "第2章 債権・契約｜保証"}, {"id": 72, "q": "附従性：主債務が成立していなければ、保証債務はどうなるか", "a": "成立しない", "cat": "第2章 債権・契約｜保証（附従性・随伴性・補充性）"}, {"id": 73, "q": "附従性：主債務が消滅すれば、保証債務はどうなるか", "a": "消滅する", "cat": "第2章 債権・契約｜保証（附従性・随伴性・補充性）"}, {"id": 74, "q": "保証債務は主債務を何とするか", "a": "上限", "cat": "第2章 債権・契約｜保証（附従性・随伴性・補充性）"}, {"id": 75, "q": "随伴性：主債務が移転すると保証債務はどうなるか", "a": "随伴して移転する", "cat": "第2章 債権・契約｜保証（附従性・随伴性・補充性）"}, {"id": 76, "q": "補充性において、主たる債務者が弁済の資力がありその執行が容易であることを証明すれば何の権利を主張できるか", "a": "検索の抗弁権", "cat": "第2章 債権・契約｜保証（附従性・随伴性・補充性）"}, {"id": 77, "q": "連帯保証では補充性が認められないことにより何と何が認められないか", "a": "検索の抗弁権・催告の抗弁権", "cat": "第2章 債権・契約｜保証（連帯保証）"}, {"id": 78, "q": "連帯保証の場合、債権者はそれぞれの保証人に何を求めることができるか", "a": "全額の支払い", "cat": "第2章 債権・契約｜保証（連帯保証）"}, {"id": 79, "q": "債務が主債務者の商行為により生じた場合、保証債務はどうなるか", "a": "連帯保証", "cat": "第2章 債権・契約｜保証（連帯保証）"}, {"id": 80, "q": "保証が商行為である場合、保証債務はどうなるか", "a": "連帯保証", "cat": "第2章 債権・契約｜保証（連帯保証）"}, {"id": 81, "q": "譲渡制限特約が付されていた場合の債権譲渡の効力は何か", "a": "有効", "cat": "第2章 債権・契約｜債権譲渡"}, {"id": 82, "q": "譲受人が悪意または重過失の場合、債務者は譲受人に対して何できるか", "a": "債務の履行を拒む", "cat": "第2章 債権・契約｜債権譲渡"}, {"id": 83, "q": "譲受人が悪意または重過失の場合、債務者が譲渡人に対して弁済すれば何できるか", "a": "譲受人に対抗", "cat": "第2章 債権・契約｜債権譲渡"}, {"id": 84, "q": "実際の取引で特別に担保を取らない場合、何が事実上の担保となるか", "a": "一般財産", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 85, "q": "債権者代位権とは債権者が自己の債権を担保するために債務者に属する権利を何することができる権利か", "a": "行使", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 86, "q": "債権者代位権で例として挙げられる保存行為は何か", "a": "所有権移転登記請求権の行使", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 87, "q": "期限の到来前の債権についての債権者代位権は何のみ可能か", "a": "保存行為", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 88, "q": "詐害行為取消権の行使期間は知った時から何年か", "a": "2年", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 89, "q": "詐害行為取消権の行使期間は行為の時から何年か", "a": "10年", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 90, "q": "債権者代位権の行使要件：債務者が何であること", "a": "無資力", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 91, "q": "債権者代位権の行使要件：債務者に属する権利を債務者自ら何こと", "a": "行使していない", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 92, "q": "債権者代位権の行使要件：債権者の権利が何に達していること", "a": "弁済期", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 93, "q": "詐害行為取消権の行使要件：債務者が何であること", "a": "無資力", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 94, "q": "詐害行為取消権の行使要件：債務者が債権者を何する行為をしたこと", "a": "害する", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 95, "q": "詐害行為取消権は裁判外でも行使できるか", "a": "裁判上でのみ行使可能", "cat": "第2章 債権・契約｜債権者代位権・詐害行為取消権"}, {"id": 96, "q": "契約不適合責任とは有償契約において種類・品質・何に問題があった場合の責任か", "a": "数量", "cat": "第2章 債権・契約｜契約不適合責任"}, {"id": 97, "q": "契約不適合責任における責任の存続期間は買主が知ったときから何か", "a": "1年", "cat": "第2章 債権・契約｜契約不適合責任"}, {"id": 98, "q": "債務不履行における責任の存続期間は権利行使できるときから何年か", "a": "10年", "cat": "第2章 債権・契約｜契約不適合責任"}, {"id": 99, "q": "不法行為の要件：被害者に何が発生していること", "a": "損害", "cat": "第2章 債権・契約｜不法行為"}, {"id": 100, "q": "不法行為の要件：加害行為が加害者の故意または何に基づくものであること", "a": "過失", "cat": "第2章 債権・契約｜不法行為"}, {"id": 101, "q": "不法行為の要件：損害と加害行為との間に何があること", "a": "因果関係", "cat": "第2章 債権・契約｜不法行為"}, {"id": 102, "q": "一般の損害賠償における債務不履行の消滅時効は権利行使できる時から何年か", "a": "10年", "cat": "第2章 債権・契約｜不法行為"}, {"id": 103, "q": "不法行為の消滅時効は損害および加害者を知った時から何年か", "a": "3年", "cat": "第2章 債権・契約｜不法行為"}, {"id": 104, "q": "不法行為の消滅時効は不法行為時から何年か", "a": "20年", "cat": "第2章 債権・契約｜不法行為"}, {"id": 105, "q": "債務不履行における立証責任は誰にあるか", "a": "債務者", "cat": "第2章 債権・契約｜不法行為"}, {"id": 106, "q": "不法行為における立証責任は誰にあるか", "a": "被害者", "cat": "第2章 債権・契約｜不法行為"}, {"id": 107, "q": "使用者責任：ある事業のために他人を使用する者は、誰がその事業の執行について第三者に加えた損害を賠償する責任を負うか", "a": "被用者", "cat": "第2章 債権・契約｜不法行為（特殊の不法行為）"}, {"id": 108, "q": "不当利得とは法律上の原因なく他人の財産または労務により利益を受け、そのために他人に何を及ぼしたものか", "a": "損失", "cat": "第2章 債権・契約｜不当利得"}, {"id": 109, "q": "悪意の受益者は利益に何を付して返還する必要があるか", "a": "利息", "cat": "第2章 債権・契約｜不当利得"}, {"id": 110, "q": "法定担保物権の2つを答えよ", "a": "留置権・先取特権", "cat": "第3章 物権｜担保物権（概要）"}, {"id": 111, "q": "約定担保物権の主なもの2つを答えよ", "a": "抵当権・質権", "cat": "第3章 物権｜担保物権（概要）"}, {"id": 112, "q": "留置権とは他人の物の占有者がその物に関して生じた債権を有するとき、債権の弁済を受けるまで物を何できる権利か", "a": "留置", "cat": "第3章 物権｜担保物権（留置権）"}, {"id": 113, "q": "留置権の効果としてその物を何できないか", "a": "使用収益", "cat": "第3章 物権｜担保物権（留置権）"}, {"id": 114, "q": "抵当権とは債権者が債務者または第三者が何を移転しないで債務の担保に供した不動産について優先弁済を受けられる権利か", "a": "占有", "cat": "第3章 物権｜担保物権（抵当権）"}, {"id": 115, "q": "抵当権は他の債権者に先立って何を受けることができる権利か", "a": "優先弁済", "cat": "第3章 物権｜担保物権（抵当権）"}, {"id": 116, "q": "譲渡担保とは設定者が所有物を利用したまま、その所有物の何を債権者に移す制度か", "a": "所有権", "cat": "第3章 物権｜担保物権（譲渡担保）"}, {"id": 117, "q": "譲渡担保は判例法上認められている何か", "a": "非典型担保", "cat": "第3章 物権｜担保物権（譲渡担保）"}, {"id": 118, "q": "譲渡担保契約はどのような契約か", "a": "諾成契約", "cat": "第3章 物権｜担保物権（譲渡担保）"}, {"id": 119, "q": "所有権留保とは実物は買主に引き渡すが、所有権は誰に留保しておくものか", "a": "売主", "cat": "第3章 物権｜担保物権（所有権留保）"}, {"id": 120, "q": "所有権留保は何が完了した後に正式に所有権を買主に移転するものか", "a": "弁済", "cat": "第3章 物権｜担保物権（所有権留保）"}, {"id": 121, "q": "配偶者と直系卑属が相続人の場合、配偶者の相続分は何か", "a": "2分の1", "cat": "第4章 相続｜相続人と相続分"}, {"id": 122, "q": "配偶者と直系卑属が相続人の場合、直系卑属の相続分は何か", "a": "2分の1", "cat": "第4章 相続｜相続人と相続分"}, {"id": 123, "q": "配偶者と直系尊属が相続人の場合、配偶者の相続分は何か", "a": "3分の2", "cat": "第4章 相続｜相続人と相続分"}, {"id": 124, "q": "配偶者と直系尊属が相続人の場合、直系尊属の相続分は何か", "a": "3分の1", "cat": "第4章 相続｜相続人と相続分"}, {"id": 125, "q": "配偶者と兄弟姉妹が相続人の場合、配偶者の相続分は何か", "a": "4分の3", "cat": "第4章 相続｜相続人と相続分"}, {"id": 126, "q": "配偶者と兄弟姉妹が相続人の場合、兄弟姉妹の相続分は何か", "a": "4分の1", "cat": "第4章 相続｜相続人と相続分"}, {"id": 127, "q": "相続時に何が存在する場合には出産時に権利を得るか", "a": "胎児", "cat": "第4章 相続｜相続人と相続分"}, {"id": 128, "q": "代襲相続の欠格事由として何をした場合か（例：子が親を殺害）", "a": "欠格", "cat": "第4章 相続｜代襲相続・欠格・廃除"}, {"id": 129, "q": "代襲相続の廃除には家裁への何が必要か", "a": "請求または遺言", "cat": "第4章 相続｜代襲相続・欠格・廃除"}, {"id": 130, "q": "プラスもマイナスも引き継ぐ相続の方法を何というか", "a": "単純承認", "cat": "第4章 相続｜相続の承認と放棄"}, {"id": 131, "q": "マイナスは遺産から返済するが返済できない部分は返済しない相続の方法を何というか", "a": "限定承認", "cat": "第4章 相続｜相続の承認と放棄"}, {"id": 132, "q": "相続の限定承認・放棄は相続を知ったときから何ヶ月以内に行うか", "a": "3ヶ月以内", "cat": "第4章 相続｜相続の承認と放棄"}, {"id": 133, "q": "限定承認は複数の相続人がいる場合、何が必要か", "a": "全員一致", "cat": "第4章 相続｜相続の承認と放棄"}, {"id": 134, "q": "相続開始後、遺産は原則として相続人全員の何となるか", "a": "共有", "cat": "第4章 相続｜遺産分割"}, {"id": 135, "q": "遺産分割協議は誰の同意が必要か", "a": "相続人全員", "cat": "第4章 相続｜遺産分割"}, {"id": 136, "q": "消極財産（マイナスの財産）の分割は可能か", "a": "不可", "cat": "第4章 相続｜遺産分割"}, {"id": 137, "q": "遺産分割前の預貯金仮払いの額は相続時の預金債権の額×法定相続分×何か", "a": "3分の1", "cat": "第4章 相続｜遺産分割（仮払い制度）"}, {"id": 138, "q": "遺産分割前の預貯金仮払いの上限額はいくらか", "a": "150万円", "cat": "第4章 相続｜遺産分割（仮払い制度）"}, {"id": 139, "q": "被相続人の死亡から何年を経過した後の遺産分割は法定相続分によって画一的に行うか", "a": "10年", "cat": "第4章 相続｜遺産分割（新たなルール）"}, {"id": 140, "q": "相続登記の義務化はいつからか", "a": "令和6年4月1日", "cat": "第4章 相続｜遺産分割（相続登記の義務化）"}, {"id": 141, "q": "遺留分とは遺言によっても侵害できない相続人の取り分のことであり、兄弟姉妹の遺留分は何か", "a": "無", "cat": "第4章 相続｜遺留分"}, {"id": 142, "q": "直系尊属だけが相続人の場合の遺留分は遺産の何分の一か", "a": "3分の1", "cat": "第4章 相続｜遺留分"}, {"id": 143, "q": "その他の場合の遺留分は遺産の何分の一か", "a": "2分の1", "cat": "第4章 相続｜遺留分"}, {"id": 144, "q": "遺留分の侵害を取り戻す権利を何というか", "a": "遺留分侵害額請求権", "cat": "第4章 相続｜遺留分侵害額請求権"}, {"id": 145, "q": "遺留分の放棄には誰の許可が必要か", "a": "家庭裁判所", "cat": "第4章 相続｜遺留分"}, {"id": 146, "q": "相続人に対する贈与は相続開始前何年以内のものが遺留分算定基礎財産に算入されるか", "a": "10年", "cat": "第4章 相続｜遺留分"}, {"id": 147, "q": "相続人以外への贈与は相続開始前何年以内のものが遺留分算定基礎財産に算入されるか", "a": "1年", "cat": "第4章 相続｜遺留分"}, {"id": 148, "q": "遺留分侵害額請求権は相続開始および侵害を知った日から何年以内に行使しなければならないか", "a": "1年", "cat": "第4章 相続｜遺留分侵害額請求権"}, {"id": 149, "q": "遺留分侵害額請求権は相続開始の時から何年以内に行使しなければならないか", "a": "10年", "cat": "第4章 相続｜遺留分侵害額請求権"}, {"id": 150, "q": "遺留分侵害額請求権では現物の返還に代えて何を請求できるか", "a": "遺留分侵害額に相当する金銭の支払い", "cat": "第4章 相続｜遺留分侵害額請求権"}, {"id": 151, "q": "除外合意の対象会社はどのような会社か", "a": "非上場の中小企業", "cat": "第4章 相続｜遺留分特例（除外合意）"}, {"id": 152, "q": "除外合意が認められるには何年以上継続して事業を行っている必要があるか", "a": "3年", "cat": "第4章 相続｜遺留分特例（除外合意）"}, {"id": 153, "q": "除外合意には誰の書面での同意が必要か", "a": "遺留分権利者全員", "cat": "第4章 相続｜遺留分特例（除外合意）"}, {"id": 154, "q": "除外合意には経済産業大臣の確認と誰の許可が必要か", "a": "家庭裁判所", "cat": "第4章 相続｜遺留分特例（除外合意）"}, {"id": 155, "q": "改正により除外合意の対象となったのは生前贈与株式のほかに何か", "a": "事業用資産", "cat": "第4章 相続｜遺留分特例（除外合意）"}, {"id": 156, "q": "固定合意では生前贈与株式の価額を何に固定できるか", "a": "合意時の価額", "cat": "第4章 相続｜遺留分特例（固定合意）"}, {"id": 157, "q": "寄与特例で遺産分割は誰が行うか", "a": "相続人", "cat": "第4章 相続｜廃除・特別受益・寄与分"}, {"id": 158, "q": "寄与特例で寄与者は何の請求を行うか", "a": "特例寄与料", "cat": "第4章 相続｜廃除・特別受益・寄与分"}, {"id": 159, "q": "遺言が可能な年齢は何歳以上か", "a": "15歳以上", "cat": "第4章 相続｜遺言"}, {"id": 160, "q": "成年被後見人が遺言するには判断力が回復している間に誰の立会が必要か", "a": "医師2人以上", "cat": "第4章 相続｜遺言"}, {"id": 161, "q": "自筆証書遺言と公正証書遺言で効力の違いはあるか", "a": "なし（効力は変わらない）", "cat": "第4章 相続｜遺言"}, {"id": 162, "q": "複数の遺言書がある場合、何の最も新しいものが優先されるか", "a": "日付", "cat": "第4章 相続｜遺言"}, {"id": 163, "q": "自筆証書遺言の家庭裁判所の検認は必要か不要か", "a": "必要", "cat": "第4章 相続｜遺言"}, {"id": 164, "q": "公正証書遺言には近親者以外の何人以上の証人が必要か", "a": "2人", "cat": "第4章 相続｜遺言"}, {"id": 165, "q": "公正証書遺言の家庭裁判所の検認は必要か不要か", "a": "不要", "cat": "第4章 相続｜遺言"}, {"id": 166, "q": "自筆証書遺言の財産目録についてはワープロの使用が可能か", "a": "可能", "cat": "第4章 相続｜遺言"}, {"id": 167, "q": "清算型の倒産処理方法2つ（法的手続き）を答えよ", "a": "破産・特別清算", "cat": "第9章 倒産｜倒産処理方法（概要）"}, {"id": 168, "q": "再建型の倒産処理方法2つ（法的手続き）を答えよ", "a": "民事再生・会社更生", "cat": "第9章 倒産｜倒産処理方法（概要）"}, {"id": 169, "q": "抵当権等の担保を持つものを何というか", "a": "別除権者", "cat": "第9章 倒産｜会社更生（担保権）"}, {"id": 170, "q": "会社更生法では担保権者は何者として更生計画に拘束されるか", "a": "更生担保権者", "cat": "第9章 倒産｜会社更生（担保権）"}, {"id": 171, "q": "会社は設立の登記により法人格を取得し解散の登記により何になるか", "a": "事業停止", "cat": "第9章 倒産｜解散・清算"}, {"id": 172, "q": "法人格の消滅はいつか", "a": "清算結了の登記が完了したとき", "cat": "第9章 倒産｜解散・清算"}, {"id": 173, "q": "更生計画案：債権者の組の可決要件は議決権総額の何分の1超の同意か", "a": "2分の1超", "cat": "第9章 倒産｜会社更生（更生計画案）"}, {"id": 174, "q": "更生計画案：担保権者の組（期限の猶予）の可決要件は何分の2以上か", "a": "3分の2以上", "cat": "第9章 倒産｜会社更生（更生計画案）"}, {"id": 175, "q": "更生計画案：担保権者の組（減免）の可決要件は何分の3以上か", "a": "4分の3以上", "cat": "第9章 倒産｜会社更生（更生計画案）"}, {"id": 176, "q": "更生計画案：担保権者の組（事業全部廃止）の可決要件は何分の9以上か", "a": "10分の9以上", "cat": "第9章 倒産｜会社更生（更生計画案）"}, {"id": 177, "q": "更生計画案：株主の組の可決要件は議決権総額の何超か", "a": "過半数", "cat": "第9章 倒産｜会社更生（更生計画案）"}, {"id": 178, "q": "民事再生の対象は何か", "a": "法人・個人", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 179, "q": "会社更生の対象は何か", "a": "株式会社のみ", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 180, "q": "民事再生の計画案可決の議決権（債権総額）要件は何か", "a": "2分の1以上", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 181, "q": "会社更生の計画案可決の議決権（債権総額）要件は何か", "a": "2分の1超", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 182, "q": "民事再生の管理処分権者は原則誰か", "a": "債務者（現経営者）", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 183, "q": "会社更生の管理処分権者は誰か", "a": "更生管財人", "cat": "第9章 倒産｜民事再生vs会社更生"}, {"id": 184, "q": "要注意先とはどのような債務者か", "a": "金利減免・棚上げなど貸出条件に問題のある債務者等", "cat": "第9章 倒産｜債務者区分"}, {"id": 185, "q": "破綻懸念先とはどのような債務者か", "a": "経営難の状態にあり、経営破綻に陥る可能性が大きい債務者", "cat": "第9章 倒産｜債務者区分"}, {"id": 186, "q": "実質破綻先とはどのような債務者か", "a": "深刻な経営難で再建の見通しがなく実質的に経営破綻に陥っている債務者", "cat": "第9章 倒産｜債務者区分"}, {"id": 187, "q": "破綻先とはどのような債務者か", "a": "法的・形式的な経営破綻の事実が発生している債務者", "cat": "第9章 倒産｜債務者区分"}, {"id": 188, "q": "自己の商号や氏名を他者が使用することを許した場合の責任を何というか", "a": "名板貸しの責任", "cat": "第10章 商行為｜商号（名板貸し）"}, {"id": 189, "q": "名板貸しの責任で相手方が保護されるには何が要求されるか", "a": "善意無重過失", "cat": "第10章 商行為｜商号（名板貸し）"}, {"id": 190, "q": "営利法人は株式会社と何に分類されるか", "a": "持分会社", "cat": "第11章 会社の基礎知識｜出資者責任・会社の種類"}, {"id": 191, "q": "持分会社の3つを答えよ", "a": "合名会社・合資会社・合同会社", "cat": "第11章 会社の基礎知識｜出資者責任・会社の種類"}, {"id": 192, "q": "無限責任では責任範囲が何を含む全額にわたるか", "a": "個人財産", "cat": "第11章 会社の基礎知識｜無限責任・有限責任"}, {"id": 193, "q": "有限責任では責任範囲は何の限度内か", "a": "出資額", "cat": "第11章 会社の基礎知識｜無限責任・有限責任"}, {"id": 194, "q": "直接責任では出資者が誰に対し直接弁済義務を負うか", "a": "会社債権者", "cat": "第11章 会社の基礎知識｜直接責任・間接責任"}, {"id": 195, "q": "間接責任では会社に何という形で支払うか", "a": "出資", "cat": "第11章 会社の基礎知識｜直接責任・間接責任"}, {"id": 196, "q": "株式会社の出資者責任は全員が何か", "a": "間接有限責任", "cat": "第12章 株式会社｜制度的特徴・機関概要"}, {"id": 197, "q": "株式会社の主な機関を4つ答えよ", "a": "株主総会・取締役・取締役会・監査役", "cat": "第12章 株式会社｜制度的特徴・機関概要"}, {"id": 198, "q": "株式会社の絶対的必要機関2つを答えよ", "a": "株主総会・取締役", "cat": "第12章 株式会社｜制度的特徴・機関概要"}, {"id": 199, "q": "取締役・監査役・会計参与を総称して何というか", "a": "役員", "cat": "第12章 株式会社｜制度的特徴・機関概要"}, {"id": 200, "q": "役員の何は認められないか", "a": "兼任", "cat": "第12章 株式会社｜制度的特徴・機関概要"}, {"id": 201, "q": "株主総会は株式会社の最高意思決定機関であるとともに何機関か", "a": "絶対的必要機関", "cat": "第12章 株式会社｜株主総会"}, {"id": 202, "q": "取締役会不設置会社の株主総会では何について決定できるか", "a": "一切の事項", "cat": "第12章 株式会社｜株主総会"}, {"id": 203, "q": "取締役会設置会社の株主総会では何に規定された事項と定款に定めた事項に限られるか", "a": "会社法", "cat": "第12章 株式会社｜株主総会"}, {"id": 204, "q": "定時株主総会は通常事業年度終了後何ヶ月以内に開催されるか", "a": "3ヶ月以内", "cat": "第12章 株式会社｜株主総会"}, {"id": 205, "q": "株主総会の招集は原則として誰が行うか", "a": "取締役", "cat": "第12章 株式会社｜株主総会"}, {"id": 206, "q": "株主の議決権は原則として何か", "a": "一株一議決権", "cat": "第12章 株式会社｜株主総会（議決権・決議）"}, {"id": 207, "q": "株主総会の決議要件の分類を3つ答えよ", "a": "普通決議・特別決議・特殊決議", "cat": "第12章 株式会社｜株主総会（議決権・決議）"}, {"id": 208, "q": "普通決議の必要得票数は出席株主の議決権の何か", "a": "過半数", "cat": "第12章 株式会社｜株主総会（普通決議）"}, {"id": 209, "q": "特別決議の必要得票数は出席株主の議決権の何か", "a": "3分の2以上", "cat": "第12章 株式会社｜株主総会（特別決議）"}, {"id": 210, "q": "特別決議の主な決議事項を3つ答えよ", "a": "監査役の解任・減資・定款の変更・解散・組織再編等", "cat": "第12章 株式会社｜株主総会（特別決議）"}, {"id": 211, "q": "定足数を下回ることができない要件（特別決議・取締役会計参与選任解任決議・監査役選任）の最低ラインは議決権の何分の1か", "a": "3分の1", "cat": "第12章 株式会社｜株主総会（決議要件）"}, {"id": 212, "q": "すべての必要得票数は加重できるか、軽減できるか", "a": "加重はできるが軽減はできない", "cat": "第12章 株式会社｜株主総会（決議要件）"}, {"id": 213, "q": "株主総会の議事録は当該総会の日から何年間本店に備え置く必要があるか", "a": "10年間", "cat": "第12章 株式会社｜株主総会（議事録）"}, {"id": 214, "q": "議事録の写しは何年間支店に備え置く必要があるか", "a": "5年間", "cat": "第12章 株式会社｜株主総会（議事録）"}, {"id": 215, "q": "自益権の代表例を2つ答えよ", "a": "剰余金配当請求権・残余財産分配請求権", "cat": "第12章 株式会社｜株主総会（株主の権利）"}, {"id": 216, "q": "共益権の代表例を3つ答えよ", "a": "議決権・株主代表訴訟を提起する権利・会計帳簿を閲覧する権利", "cat": "第12章 株式会社｜株主総会（株主の権利）"}, {"id": 217, "q": "株主総会議題提案権は総株主の議決権の何%以上または議決権300個以上の保有で認められるか", "a": "1%", "cat": "第12章 株式会社｜株主総会（少数株主権）"}, {"id": 218, "q": "株主総会招集請求権は総株主の議決権の何%以上で認められるか", "a": "3%", "cat": "第12章 株式会社｜株主総会（少数株主権）"}, {"id": 219, "q": "会社解散の訴えは総株主の議決権または発行済株式の何%以上で認められるか", "a": "10%", "cat": "第12章 株式会社｜株主総会（少数株主権）"}, {"id": 220, "q": "会計帳簿閲覧請求権は総株主の議決権または発行済株式の何%以上で認められるか", "a": "3%", "cat": "第12章 株式会社｜株主総会（少数株主権）"}, {"id": 221, "q": "取締役は原則として何人以上いればよいか", "a": "1人以上", "cat": "第12章 株式会社｜取締役"}, {"id": 222, "q": "取締役と株式会社との関係は何か", "a": "委任関係", "cat": "第12章 株式会社｜取締役"}, {"id": 223, "q": "取締役が負う義務3つを答えよ", "a": "忠実義務・善管注意義務・競業避止義務", "cat": "第12章 株式会社｜取締役"}, {"id": 224, "q": "取締役の任務懈怠責任は原則として何か", "a": "過失責任", "cat": "第12章 株式会社｜取締役（責任）"}, {"id": 225, "q": "取締役が自己のために利益相反の直接取引をした場合は何か", "a": "無過失責任", "cat": "第12章 株式会社｜取締役（責任）"}, {"id": 226, "q": "取締役の賠償責任の消滅時効は何か", "a": "債務不履行の消滅時効（10年）", "cat": "第12章 株式会社｜取締役（責任）"}, {"id": 227, "q": "取締役が会社と取引をするには株主総会の何決議の承認が必要か", "a": "普通決議", "cat": "第12章 株式会社｜取締役（利益相反・競業）"}, {"id": 228, "q": "取締役の任期は原則として選任後何年以内に終了するか", "a": "2年以内", "cat": "第12章 株式会社｜取締役（任期）"}, {"id": 229, "q": "取締役会の設置は原則として何か", "a": "任意", "cat": "第12章 株式会社｜取締役会"}, {"id": 230, "q": "取締役会を設置するには何名以上の取締役が必要か", "a": "3名以上", "cat": "第12章 株式会社｜取締役会"}, {"id": 231, "q": "監査役の任期は何年か", "a": "4年", "cat": "第12章 株式会社｜監査役"}, {"id": 232, "q": "監査役の任期は短縮できるか", "a": "できない", "cat": "第12章 株式会社｜監査役"}, {"id": 233, "q": "監査役の解任には株主総会の何決議が必要か", "a": "特別決議", "cat": "第12章 株式会社｜監査役"}, {"id": 234, "q": "監査役会は何人以上の監査役（内半数以上は社外監査役）で構成されるか", "a": "3人以上", "cat": "第12章 株式会社｜監査役会"}, {"id": 235, "q": "会計監査人を設置する会社は何を置かなければならないか", "a": "監査役", "cat": "第12章 株式会社｜会計監査人"}, {"id": 236, "q": "会計監査人の資格は何または何に限定されているか", "a": "公認会計士または監査法人", "cat": "第12章 株式会社｜会計監査人"}, {"id": 237, "q": "会計監査人の任期は何年か", "a": "1年", "cat": "第12章 株式会社｜会計監査人"}, {"id": 238, "q": "会計監査人の任期は伸長・短縮できるか", "a": "できない", "cat": "第12章 株式会社｜会計監査人"}, {"id": 239, "q": "会計参与の資格として認められる4つを答えよ", "a": "公認会計士・監査法人・税理士・税理士法人", "cat": "第12章 株式会社｜会計参与"}, {"id": 240, "q": "会計参与の任期は取締役と同じで定款または株主総会の何決議で短縮できるか", "a": "普通決議", "cat": "第12章 株式会社｜会計参与"}, {"id": 241, "q": "株式譲渡制限会社では役員の任期を何年まで延長できるか", "a": "10年", "cat": "第12章 株式会社｜株式譲渡制限会社"}, {"id": 242, "q": "株式譲渡制限会社では定款に定めることで株主ごとに何を行うことができるか", "a": "異なる取扱い", "cat": "第12章 株式会社｜株式譲渡制限会社"}, {"id": 243, "q": "株主ごとに異なる取扱いを行う定款変更には株主総会の何決議が必要か", "a": "特殊決議", "cat": "第12章 株式会社｜株式譲渡制限会社"}, {"id": 244, "q": "株式譲渡制限会社での募集株式の発行等は株主総会の何決議によるか", "a": "特別決議", "cat": "第12章 株式会社｜募集株式の発行"}, {"id": 245, "q": "公開会社での募集株式の発行等は原則として何の決議で決定されるか", "a": "取締役会決議", "cat": "第12章 株式会社｜募集株式の発行"}, {"id": 246, "q": "公開会社での第三者への有利発行には株主総会の何が必要か", "a": "特別決議", "cat": "第12章 株式会社｜募集株式の発行（有利発行）"}, {"id": 247, "q": "議決権の全部を制限された株式を何というか", "a": "無議決権株式", "cat": "第12章 株式会社｜種類株式"}, {"id": 248, "q": "公開会社では議決権制限株式の数が発行済株式総数の何を超えた場合に措置が必要か", "a": "2分の1", "cat": "第12章 株式会社｜種類株式"}, {"id": 249, "q": "取得請求権付株式とは誰が誰に対してその取得を請求できる株式か", "a": "株主が当該株式会社", "cat": "第12章 株式会社｜種類株式"}, {"id": 250, "q": "拒否権付種類株式の別名を何というか", "a": "黄金株", "cat": "第12章 株式会社｜種類株式（黄金株）"}, {"id": 251, "q": "株主との合意による自己株式の有償取得には株主総会の何決議が必要か", "a": "普通決議", "cat": "第12章 株式会社｜自己株式"}, {"id": 252, "q": "自己株式取得の決議は何年間有効か", "a": "1年", "cat": "第12章 株式会社｜自己株式"}, {"id": 253, "q": "自己株式取得の財源規制として何を超えてはならないか", "a": "分配可能額", "cat": "第12章 株式会社｜自己株式"}, {"id": 254, "q": "特定の株主からの自己株式取得には何決議が必要か", "a": "特別決議", "cat": "第12章 株式会社｜自己株式"}, {"id": 255, "q": "市場または公開買付けによる自己株式取得は何決議により定款に定められるか", "a": "取締役会", "cat": "第12章 株式会社｜自己株式"}, {"id": 256, "q": "売主追加請求権を排除するには誰の同意が必要か", "a": "株主全員", "cat": "第12章 株式会社｜自己株式（売主追加請求権）"}, {"id": 257, "q": "株式併合には株主総会の何決議が必要か", "a": "特別決議", "cat": "第12章 株式会社｜株式併合・株式分割"}, {"id": 258, "q": "株式分割は取締役会設置会社では何決議で可能か", "a": "取締役会決議", "cat": "第12章 株式会社｜株式併合・株式分割"}, {"id": 259, "q": "株式無償割り当てでは何の株式を割り当てることが可能か", "a": "異なる内容", "cat": "第12章 株式会社｜株式無償割り当て"}, {"id": 260, "q": "単元株制度は何に定めることで採用できるか", "a": "定款", "cat": "第12章 株式会社｜単元株"}, {"id": 261, "q": "新株予約権の典型例は何か", "a": "ストックオプション", "cat": "第12章 株式会社｜新株予約権"}, {"id": 262, "q": "社債は株式会社に限らず何でも発行可能か", "a": "持分会社", "cat": "第12章 株式会社｜社債"}, {"id": 263, "q": "株式会社では何の決議で社債を発行可能か", "a": "取締役会決議", "cat": "第12章 株式会社｜社債"}, {"id": 264, "q": "社債の種類は普通社債と何か", "a": "新株予約権付社債", "cat": "第12章 株式会社｜社債"}, {"id": 265, "q": "社債管理者の資格として挙げられるのは何か", "a": "銀行等", "cat": "第12章 株式会社｜社債（社債管理者）"}, {"id": 266, "q": "各社債の金額が何以上の場合は社債管理者委託が不要か", "a": "1億円以上", "cat": "第12章 株式会社｜社債（社債管理者）"}, {"id": 267, "q": "社債管理補助者の設置は任意か強制か", "a": "任意", "cat": "第12章 株式会社｜社債（社債管理補助者）"}, {"id": 268, "q": "減資する場合は原則として何決議が必要か", "a": "株主総会特別決議", "cat": "第12章 株式会社｜計算（資本金・準備金）"}, {"id": 269, "q": "準備金の減少は原則として何決議で可能か", "a": "株主総会普通決議", "cat": "第12章 株式会社｜計算（資本金・準備金）"}, {"id": 270, "q": "剰余金の配当は取締役会設置会社の場合、定款に定めることで1事業年度につき何回の中間配当ができるか", "a": "1回", "cat": "第12章 株式会社｜計算（配当）"}, {"id": 271, "q": "金銭以外の財産による配当で金銭分配請求権を与えない場合は何決議が必要か", "a": "特別決議", "cat": "第12章 株式会社｜計算（配当）"}, {"id": 272, "q": "純資産額が何円を下回ると配当不可か", "a": "300万円", "cat": "第12章 株式会社｜計算（配当）"}, {"id": 273, "q": "取締役は計算書類および付属明細書を何年間保存する義務があるか", "a": "10年", "cat": "第12章 株式会社｜計算（計算書類）"}, {"id": 274, "q": "大会社は計算書類公告として貸借対照表と何を公告する必要があるか", "a": "損益計算書", "cat": "第12章 株式会社｜計算（計算書類）"}, {"id": 275, "q": "役員等の責任免除には誰の同意が必要か", "a": "総株主", "cat": "第12章 株式会社｜役員等の責任免除"}, {"id": 276, "q": "善意無重過失の役員の責任免除は株主総会の何決議によりできるか", "a": "特別決議", "cat": "第12章 株式会社｜役員等の責任免除"}, {"id": 277, "q": "代表取締役等の最低責任限度額は年間報酬等の何年分か", "a": "6年分", "cat": "第12章 株式会社｜役員等の責任免除"}, {"id": 278, "q": "社内取締役等の最低責任限度額は年間報酬等の何年分か", "a": "4年分", "cat": "第12章 株式会社｜役員等の責任免除"}, {"id": 279, "q": "社外取締役等の最低責任限度額は年間報酬等の何年分か", "a": "2年分", "cat": "第12章 株式会社｜役員等の責任免除"}, {"id": 280, "q": "株主代表訴訟：会社が請求日から何日以内に訴えを提起しない場合、株主が提起できるか", "a": "60日", "cat": "第12章 株式会社｜株主代表訴訟"}, {"id": 281, "q": "株主代表訴訟の資格として公開会社では何ヶ月前から株式を保有している必要があるか", "a": "6ヶ月前", "cat": "第12章 株式会社｜株主代表訴訟"}, {"id": 282, "q": "大会社とは資本金何億円以上または負債総額何億円以上の株式会社か", "a": "資本金5億円以上または負債総額200億円以上", "cat": "第12章 株式会社｜大会社（機関設計Ⅰ）"}, {"id": 283, "q": "大会社かつ株式譲渡制限会社は何を置かなければならないか", "a": "会計監査人", "cat": "第12章 株式会社｜大会社（機関設計Ⅰ）"}, {"id": 284, "q": "大会社かつ公開会社は何と何を置かなければならないか", "a": "監査役会・会計監査人", "cat": "第12章 株式会社｜大会社（機関設計Ⅰ）"}, {"id": 285, "q": "指名委員会等設置会社では監査役を置けるか", "a": "置くことはできない", "cat": "第12章 株式会社｜指名委員会等設置会社（機関設計Ⅱ）"}, {"id": 286, "q": "指名委員会等設置会社の取締役の任期は何年か", "a": "1年", "cat": "第12章 株式会社｜指名委員会等設置会社（機関設計Ⅱ）"}, {"id": 287, "q": "指名委員会等設置会社での業務執行は誰が行うか", "a": "執行役", "cat": "第12章 株式会社｜指名委員会等設置会社（機関設計Ⅱ）"}, {"id": 288, "q": "指名委員会等設置会社の執行役の任期は何年か", "a": "1年", "cat": "第12章 株式会社｜指名委員会等設置会社（機関設計Ⅱ）"}, {"id": 289, "q": "監査等委員会設置会社の構成員は何人以上の取締役で過半数は何でなければならないか", "a": "3人以上の取締役で過半数は社外取締役", "cat": "第12章 株式会社｜監査等委員会設置会社（機関設計Ⅱ）"}, {"id": 290, "q": "監査等委員会設置会社は指名委員会等設置会社と並存できるか", "a": "できない", "cat": "第12章 株式会社｜監査等委員会設置会社（機関設計Ⅱ）"}, {"id": 291, "q": "監査等委員会設置会社は監査役を置いてはならないか", "a": "置いてはならない", "cat": "第12章 株式会社｜監査等委員会設置会社（機関設計Ⅱ）"}, {"id": 292, "q": "発起設立とは発起人が発行する株式の何を引き受けて設立することか", "a": "全部", "cat": "第12章 株式会社｜設立"}, {"id": 293, "q": "募集設立では発起人が株式の一部を引き受け、残りを誰を募集して設立するか", "a": "新たに株主", "cat": "第12章 株式会社｜設立"}, {"id": 294, "q": "募集設立では何が開催されるか", "a": "創立総会", "cat": "第12章 株式会社｜設立"}, {"id": 295, "q": "発起人が作成した定款について何の認証を受ける必要があるか", "a": "公証人", "cat": "第12章 株式会社｜設立（定款）"}, {"id": 296, "q": "発起人は設立時の発行株式の内、最低何株を引き受けなければならないか", "a": "最低1株", "cat": "第12章 株式会社｜設立（定款）"}, {"id": 297, "q": "定款の記載が無い場合、定款そのものが無効になる記載事項を何というか", "a": "絶対的記載事項", "cat": "第12章 株式会社｜設立（定款）"}, {"id": 298, "q": "定款に記載しなければ効力が生じない記載事項を何というか", "a": "相対的記載事項", "cat": "第12章 株式会社｜設立（定款）"}, {"id": 299, "q": "絶対的記載事項を5つ以上答えよ", "a": "目的・商号・本店の所在地・設立に際して出資される財産の価額またはその最低額・発起人の氏名または名称および住所", "cat": "第12章 株式会社｜設立（定款：絶対的記載事項）"}, {"id": 300, "q": "発行可能株式総数については設立登記の時までに定めれば何は必要ないか", "a": "公証人の認証", "cat": "第12章 株式会社｜設立（定款）"}, {"id": 301, "q": "変態設立事項として現物出資が認められるのは誰に限られるか", "a": "発起人", "cat": "第12章 株式会社｜設立（変態設立事項）"}, {"id": 302, "q": "変態設立事項がある場合、原則として誰の検査を受けなければならないか", "a": "検査役", "cat": "第12章 株式会社｜設立（変態設立事項）"}, {"id": 303, "q": "会社の公告方法として定款に定めが無い場合、何による公告が強制適用されるか", "a": "官報", "cat": "第12章 株式会社｜設立（公告方法）"}, {"id": 304, "q": "公開会社では設立時発行株式総数は発行可能株式総数の何分の1を下回ることができないか", "a": "4分の1", "cat": "第12章 株式会社｜発行可能株式総数"}, {"id": 305, "q": "議決権制限株式の数が発行済株式総数の2分の1を超えた場合、直ちに何にするための措置が必要か", "a": "2分の1以下", "cat": "第12章 株式会社｜発行可能株式総数"}, {"id": 306, "q": "特許法の2つの機能を答えよ", "a": "発明者への独占権付与・第三者への利用機会の付与", "cat": "第17章 産業財産権｜特許法（基礎知識）"}, {"id": 307, "q": "特許を受ける権利が認められるのは誰のみか", "a": "自然人", "cat": "第17章 産業財産権｜特許法（基礎知識）"}, {"id": 308, "q": "特許権を承継した法人が特許出願することは可能か", "a": "可能", "cat": "第17章 産業財産権｜特許法（基礎知識）"}, {"id": 309, "q": "日本の特許法では出願だけでなく何が必要か（審査請求制度）", "a": "審査請求", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 310, "q": "審査請求は誰でも可能か", "a": "誰でも可能", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 311, "q": "原則、出願から何年以内に審査請求がない場合は出願が取り下げたとみなされるか", "a": "3年", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 312, "q": "審査請求は取り下げることができるか", "a": "できない", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 313, "q": "出願日より何年経過すると出願公開されるか", "a": "1年6ヶ月", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 314, "q": "早期公開は誰の請求により可能か", "a": "出願人のみ", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 315, "q": "拒絶査定に不服がある場合、謄本送達の日から何ヶ月以内に拒絶査定不服審判を請求できるか", "a": "3ヶ月以内", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 316, "q": "拒絶査定不服審判の後さらに審決取消訴訟をどこに提起できるか", "a": "知的財産高等裁判所", "cat": "第17章 産業財産権｜特許法（取得手続）"}, {"id": 317, "q": "補償請求権の実際の請求は何後になるか", "a": "特許権設定登録後", "cat": "第17章 産業財産権｜特許法（効力・補償請求権）"}, {"id": 318, "q": "補償請求権で補償を要求できる金額は何か", "a": "実施料相当額", "cat": "第17章 産業財産権｜特許法（効力・補償請求権）"}, {"id": 319, "q": "専用実施権の設定には契約と何が必要か", "a": "設定登録", "cat": "第17章 産業財産権｜特許法（実施権）"}, {"id": 320, "q": "通常実施権は登録しなくとも何が発生するか（当然対抗制度）", "a": "対抗要件", "cat": "第17章 産業財産権｜特許法（実施権）"}, {"id": 321, "q": "通常実施権で専用実施権と違って認められないことは何か", "a": "差止請求・損害賠償請求", "cat": "第17章 産業財産権｜特許法（実施権）"}, {"id": 322, "q": "職務発明とは企業の開発の一環としてなされた誰の発明か", "a": "従業者", "cat": "第17章 産業財産権｜特許法（職務発明）"}, {"id": 323, "q": "職務発明における使用者の権利は何か", "a": "無償の通常実施権", "cat": "第17章 産業財産権｜特許法（職務発明）"}, {"id": 324, "q": "職務発明で使用者等が権利を受けた場合、従業員は何の支払いを受ける権利を持つか", "a": "相当の対価", "cat": "第17章 産業財産権｜特許法（職務発明）"}, {"id": 325, "q": "先使用権は設定の目的の範囲内で無償の何か", "a": "通常実施権", "cat": "第17章 産業財産権｜特許法（先使用権）"}, {"id": 326, "q": "特許異議申し立ては特許掲載公報の発行日から何ヶ月以内に可能か", "a": "6ヶ月以内", "cat": "第17章 産業財産権｜特許法（異議申立）"}, {"id": 327, "q": "部分意匠は全体意匠に関する意匠公報発行日の何までに出願する必要があるか", "a": "前日", "cat": "第17章 産業財産権｜意匠法"}, {"id": 328, "q": "関連意匠制度の基礎意匠の登録出願日から原則何年以内に出願する必要があるか", "a": "10年以内", "cat": "第17章 産業財産権｜意匠法（関連意匠）"}, {"id": 329, "q": "意匠権の存続期間は基礎意匠の登録出願日から何年か", "a": "25年", "cat": "第17章 産業財産権｜意匠法（関連意匠）"}, {"id": 330, "q": "防護表章登録制度とは何された場合に他人が指定商品等以外に使用することを禁止するものか", "a": "需要者に広く認識", "cat": "第17章 産業財産権｜商標法（防護表章）"}, {"id": 331, "q": "地域団体商標登録制度は地域名と商品名からなる商標について何が可能となる制度か", "a": "早期の団体商標登録", "cat": "第17章 産業財産権｜商標法（地域団体商標）"}, {"id": 332, "q": "地域団体商標の出願は誰が可能か（3つ）", "a": "法人格を有する組合・商工会議所・商工会・NPO法人", "cat": "第17章 産業財産権｜商標法（地域団体商標）"}, {"id": 333, "q": "特許権の保護対象である発明の定義を答えよ", "a": "自然法則を利用した技術的思想の創作のうち高度のもの", "cat": "第19章 産業財産権のまとめ｜比較表"}, {"id": 334, "q": "実用新案権の保護対象である考案の定義を答えよ", "a": "自然法則を利用した技術的思想の創作で物品の形状・構造・組合せに係るもの", "cat": "第19章 産業財産権のまとめ｜比較表"}, {"id": 335, "q": "意匠権の存続期間は出願日から何年か", "a": "25年", "cat": "第19章 産業財産権のまとめ｜比較表（存続期間）"}, {"id": 336, "q": "商標権の存続期間は登録日から何年か（更新可能）", "a": "10年（更新可能）", "cat": "第19章 産業財産権のまとめ｜比較表（存続期間）"}, {"id": 337, "q": "特許権の存続期間は出願日から何年か", "a": "20年（一定の場合5年延長可）", "cat": "第19章 産業財産権のまとめ｜比較表（存続期間）"}, {"id": 338, "q": "実用新案権の存続期間は出願日から何年か", "a": "10年", "cat": "第19章 産業財産権のまとめ｜比較表（存続期間）"}, {"id": 339, "q": "産業財産権同士の抵触については何が優先されるか", "a": "先願の権利", "cat": "第18章 産業財産権の権利侵害｜産業財産権の抵触"}, {"id": 340, "q": "著作物とは思想または感情を創作的に表現したものであって、文芸・学術・美術または何の範囲に属するものか", "a": "音楽", "cat": "第20章 知的財産権｜著作権法"}, {"id": 341, "q": "著作者人格権の3つを答えよ", "a": "公表権・氏名表示権・同一性保持権", "cat": "第20章 知的財産権｜著作権法（著作者人格権）"}, {"id": 342, "q": "著作者人格権は譲渡・相続できるか", "a": "できない", "cat": "第20章 知的財産権｜著作権法（著作者人格権）"}, {"id": 343, "q": "著作財産権の代表例を4つ答えよ", "a": "複製権・上演権・演奏権・上映権・公衆送信・伝達権等", "cat": "第20章 知的財産権｜著作権法（著作財産権）"}, {"id": 344, "q": "アップロードも対象となる著作財産権を何というか", "a": "送信可能化権", "cat": "第20章 知的財産権｜著作権法（著作財産権）"}, {"id": 345, "q": "周知表示混同惹起行為とは周知されているものと同一・類似の商品等を使用し何を生じさせる行為か", "a": "混同", "cat": "第20章 知的財産権｜不正競争防止法（周知表示混同惹起）"}, {"id": 346, "q": "著名表示冒用行為では何を必要としないか", "a": "混同", "cat": "第20章 知的財産権｜不正競争防止法（著名表示冒用）"}, {"id": 347, "q": "著名表示冒用行為が規制する3つを答えよ", "a": "ダイリューション・ポリューション・フリーライド", "cat": "第20章 知的財産権｜不正競争防止法（著名表示冒用）"}, {"id": 348, "q": "商品形態模倣行為（デッドコピー）は国内で最初に販売された日から何年を経過したものには適用除外か", "a": "3年", "cat": "第20章 知的財産権｜不正競争防止法（商品形態模倣）"}, {"id": 349, "q": "営業秘密として保護されるための要件3つを答えよ", "a": "秘密管理性・有用性・非公知性", "cat": "第20章 知的財産権｜不正競争防止法（営業秘密）"}, {"id": 350, "q": "秘密管理性には何が必要か", "a": "客観的認識可能性", "cat": "第20章 知的財産権｜不正競争防止法（営業秘密）"}, {"id": 351, "q": "限定提供データとして保護されるための要件3つを答えよ", "a": "限定提供型・電磁的管理性・相当蓄積性", "cat": "第20章 知的財産権｜不正競争防止法（限定提供データ）"}, {"id": 352, "q": "私的独占とは事業者が他の事業者の事業活動を排除・支配することで、一定の取引分野における競争をどのように制限することか", "a": "実質的に制限", "cat": "第22章 独占禁止法｜私的独占"}, {"id": 353, "q": "不当な取引制限に当たるものを2つ答えよ", "a": "カルテル・入札談合", "cat": "第22章 独占禁止法｜不当な取引制限"}, {"id": 354, "q": "不公正な取引方法には一般指定と何があるか", "a": "特殊指定", "cat": "第22章 独占禁止法｜不公正な取引方法"}, {"id": 355, "q": "共同の取引拒絶とは正当な理由なしに競争者と共同して何をすることか", "a": "供給を拒絶・制限", "cat": "第22章 独占禁止法｜不公正な取引方法（共同の取引拒絶）"}, {"id": 356, "q": "不当廉売とは正当な理由なく原価を著しく下回るような安い価格で商品等を継続して供給し他の事業者の事業活動を困難にするおそれがある行為か", "a": "そのとおり", "cat": "第22章 独占禁止法｜不公正な取引方法（不当廉売）"}, {"id": 357, "q": "再販売価格の拘束で著作物については法が何を明文化しているか", "a": "適用除外", "cat": "第22章 独占禁止法｜不公正な取引方法（再販売価格の拘束）"}, {"id": 358, "q": "優越的地位の濫用の例を3つ答えよ", "a": "押し付け販売・協賛金・払込制", "cat": "第22章 独占禁止法｜不公正な取引方法（優越的地位の濫用）"}, {"id": 359, "q": "製造物責任法は民法の過失責任の例外として何を課しているか", "a": "無過失責任", "cat": "第23章 製造物責任法（PL法）"}, {"id": 360, "q": "PL法では立証責任を誰から誰に転換しているか", "a": "被害者（消費者）側に有利に転換（製造者側へ）", "cat": "第23章 製造物責任法（PL法）"}, {"id": 361, "q": "製造物とは製造または加工された何か", "a": "動産", "cat": "第23章 製造物責任法（PL法）"}, {"id": 362, "q": "PL法の対象外となるものを3つ答えよ", "a": "未加工の農林水産物・コンピュータプログラム・不動産", "cat": "第23章 製造物責任法（PL法）"}, {"id": 363, "q": "PL法には通常の製造者以外に輸入業者・表示製造業者と何が含まれるか", "a": "実質製造業者", "cat": "第23章 製造物責任法（PL法）"}, {"id": 364, "q": "PL法の適用除外となるものを2つ答えよ", "a": "修理業者・レンタル・リース業者", "cat": "第23章 製造物責任法（PL法）"}, {"id": 365, "q": "PL法では何についての責任を規定しており、製造物のみに生じる場合は適用されないか", "a": "拡大損害", "cat": "第23章 製造物責任法（PL法）"}, {"id": 366, "q": "PL法の時効は何年か", "a": "3年", "cat": "第23章 製造物責任法（PL法）"}, {"id": 367, "q": "一般懸賞で取引価格5000円未満の景品最高額は取引価格の何倍か", "a": "20倍", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 368, "q": "一般懸賞で取引価格5000円以上の景品最高額はいくらか", "a": "10万円", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 369, "q": "一般懸賞の総額は売上予定総額の何%か", "a": "2%", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 370, "q": "共同懸賞の景品最高額はいくらか", "a": "30万円", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 371, "q": "共同懸賞の総額は売上予定総額の何%か", "a": "3%", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 372, "q": "総付景品で取引価格1000円未満の景品最高額はいくらか", "a": "200円", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 373, "q": "総付景品で取引価格1000円以上の景品最高額は取引価格の何分の何か", "a": "10分の2", "cat": "第24章 消費者保護法制｜景品表示法"}, {"id": 374, "q": "消費者契約法の適用範囲は事業者と契約を締結した誰か", "a": "すべての消費者", "cat": "第24章 消費者保護法制｜消費者契約法"}, {"id": 375, "q": "消費者契約法の取消しの行使期間は追認できる時から何年か", "a": "1年", "cat": "第24章 消費者保護法制｜消費者契約法"}, {"id": 376, "q": "消費者契約法の取消しの行使期間は契約締結から何年か", "a": "5年", "cat": "第24章 消費者保護法制｜消費者契約法"}, {"id": 377, "q": "特定商取引法では何取引とネガティブ・オプションを規制しているか", "a": "特定商取引", "cat": "第24章 消費者保護法制｜特定商取引法"}, {"id": 378, "q": "店舗・営業所以外の場所での取引・契約のクーリングオフ期間は何日間か", "a": "8日間", "cat": "第24章 消費者保護法制｜特定商取引法"}, {"id": 379, "q": "訪問購入のクーリングオフ期間は何日間か", "a": "8日間", "cat": "第24章 消費者保護法制｜特定商取引法"}, {"id": 380, "q": "マルチ商法・内職・モニター商法のクーリングオフ期間は何日間か", "a": "20日間", "cat": "第24章 消費者保護法制｜特定商取引法"}, {"id": 381, "q": "ネガティブ・オプションの場合、商品が送られてきた日からいつ自由に処分できるか", "a": "直ちに", "cat": "第24章 消費者保護法制｜特定商取引法"}];
+var CHAPTERS=["第1章 民法", "第2章 債権・契約", "第3章 物権", "第4章 相続", "第9章 倒産", "第10章 商行為", "第11章 会社の基礎知識", "第12章 株式会社", "第17章 産業財産権", "第18章 産業財産権の権利侵害", "第19章 産業財産権のまとめ", "第20章 知的財産権", "第22章 独占禁止法", "第23章 製造物責任法（PL法）", "第24章 消費者保護法制"];
+var PROG_KEY='kiho_quiz_progress';
+
+function loadP(){try{return JSON.parse(localStorage.getItem(PROG_KEY))||{};}catch(e){return {};}}
+function saveP(p){localStorage.setItem(PROG_KEY,JSON.stringify(p));}
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function chapterOf(q){return q.cat.split('\u{FF5C}')[0];}
+
+function genChoices(q){
+  var ch=chapterOf(q);
+  var pool=shuffle(QS.filter(function(x){return chapterOf(x)===ch&&x.a!==q.a&&x.id!==q.id;}));
+  var seen={};seen[q.a]=1;var dist=[];
+  for(var i=0;i<pool.length&&dist.length<3;i++){if(!seen[pool[i].a]){seen[pool[i].a]=1;dist.push(pool[i].a);}}
+  if(dist.length<3){
+    var extra=shuffle(QS.filter(function(x){return x.a!==q.a&&x.id!==q.id&&!seen[x.a];}));
+    for(var i=0;i<extra.length&&dist.length<3;i++){if(!seen[extra[i].a]){seen[extra[i].a]=1;dist.push(extra[i].a);}}
+  }
+  return shuffle([q.a].concat(dist));
+}
+
+function getP(id){var p=loadP();return p[id]||{correctCount:0,wrongCount:0,lastResult:null,bookmarked:false};}
+function updP(id,ok){var p=loadP();if(!p[id])p[id]={correctCount:0,wrongCount:0,lastResult:null,bookmarked:false};
+  if(ok)p[id].correctCount++;else p[id].wrongCount++;p[id].lastResult=ok?'correct':'wrong';saveP(p);}
+function toggleBmQ(id){var p=loadP();if(!p[id])p[id]={correctCount:0,wrongCount:0,lastResult:null,bookmarked:false};
+  p[id].bookmarked=!p[id].bookmarked;saveP(p);return p[id].bookmarked;}
+
+var sess={queue:[],index:0,mode:'',correct:0,total:0,choices:[],answered:false};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+function showHome(){closeFilter();updateHomeStats();showScreen('home');}
+function showChapterSelect(){renderChapterList();showScreen('chapter-select');}
+function showStats(){renderStats();showScreen('stats');}
+
+function updateHomeStats(){
+  var p=loadP();var keys=Object.keys(p);
+  var tc=0,ta=0,bm=0;
+  keys.forEach(function(id){var r=p[id];if(r.correctCount>0)tc++;if(r.correctCount+r.wrongCount>0)ta++;if(r.bookmarked)bm++;});
+  var total=QS.length;
+  document.getElementById('h-prog-text').textContent=tc+' / '+total+' \u554f\u6b63\u7b54';
+  document.getElementById('h-prog-fill').style.width=(tc/total*100)+'%';
+  document.getElementById('h-answered').textContent=ta;
+  document.getElementById('h-rate').textContent=ta>0?Math.round(tc/ta*100)+'%':'0%';
+  document.getElementById('h-bm').textContent=bm;
+  var wc=QS.filter(function(q){return p[q.id]&&p[q.id].lastResult==='wrong';}).length;
+  document.getElementById('h-wrong-cnt').textContent=wc+'\u554f';
+  var uc=QS.filter(function(q){return !p[q.id]||p[q.id].correctCount===0;}).length;
+  document.getElementById('h-unanswered-cnt').textContent=uc+'\u554f';
+}
+
+function renderChapterList(){
+  var p=loadP();var el=document.getElementById('chapter-list');el.innerHTML='';
+  CHAPTERS.forEach(function(ch,ci){
+    var qs=QS.filter(function(q){return chapterOf(q)===ch;});
+    var correct=qs.filter(function(q){return p[q.id]&&p[q.id].correctCount>0;}).length;
+    var pct=qs.length>0?Math.round(correct/qs.length*100):0;
+    var color=pct>=80?'#22c55e':pct>=50?'#f59e0b':'#3b82f6';
+    var m=ch.match(/\u7b2c(\d+)\u7ae0/);
+    var chNum=m?m[1]:(ci+1);
+    var div=document.createElement('div');div.className='ch-item';
+    div.innerHTML='<div class="ch-num">'+chNum+'</div>'
+      +'<div class="ch-info">'
+      +'<div class="ch-name">'+ch+'</div>'
+      +'<div class="ch-stats">'
+      +'<div class="ch-bar"><div class="ch-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
+      +'<span class="ch-pct" style="color:'+color+'">'+pct+'%</span>'
+      +'<span class="ch-cnt">'+qs.length+'\u554f</span>'
+      +'</div></div>';
+    div.onclick=(function(c){return function(){startChapter(c);};})(ch);
+    el.appendChild(div);
+  });
+}
+
+function startChapter(ch){
+  var qs=shuffle(QS.filter(function(q){return chapterOf(q)===ch;}));
+  if(!qs.length)return;
+  sess.queue=qs.map(function(q){return q.id;});
+  sess.index=0;sess.mode='chapter';sess.correct=0;sess.total=0;startQuiz();
+}
+function startRandom(){
+  var qs=shuffle(QS).slice(0,10);
+  sess.queue=qs.map(function(q){return q.id;});
+  sess.index=0;sess.mode='random';sess.correct=0;sess.total=0;startQuiz();
+}
+
+var currentFilterMode=null;
+function openFilter(mode,title){
+  currentFilterMode=mode;var p=loadP();
+  document.getElementById('modal-title').textContent=title;
+  var body=document.getElementById('modal-body');
+  if(mode==='wrong'){
+    var n=QS.filter(function(q){return p[q.id]&&p[q.id].lastResult==='wrong';}).length;
+    body.innerHTML='<div style="color:var(--text2);font-size:14px;margin-bottom:12px">\u76f4\u8fd1\u4e0d\u6b63\u89e3\uff1a<strong style="color:var(--red)">'+n+'\u554f</strong></div>'
+      +(n===0?'<div class="empty-state">\u9593\u9055\u3048\u305f\u554f\u984c\u306f\u3042\u308a\u307e\u305b\u3093</div>':'');
+  }else if(mode==='frequent'){
+    var n=QS.filter(function(q){var r=p[q.id];if(!r)return false;var t=r.correctCount+r.wrongCount;return t>=2&&r.wrongCount/t>=0.5;}).length;
+    body.innerHTML='<div style="color:var(--text2);font-size:14px;margin-bottom:12px">\u8aa4\u7b54\u738750%\u4ee5\u4e0a\u30fb2\u56de\u4ee5\u4e0a\uff1a<strong style="color:var(--red)">'+n+'\u554f</strong></div>';
+  }else if(mode==='unanswered'){
+    var n=QS.filter(function(q){return !p[q.id]||p[q.id].correctCount===0;}).length;
+    body.innerHTML='<div style="color:var(--text2);font-size:14px;margin-bottom:12px">\u672a\u6b63\u7b54\uff1a<strong style="color:var(--purple)">'+n+'\u554f</strong></div>';
+  }else if(mode==='bookmark'){
+    var n=QS.filter(function(q){return p[q.id]&&p[q.id].bookmarked;}).length;
+    body.innerHTML='<div style="color:var(--text2);font-size:14px;margin-bottom:12px">\u30d6\u30c3\u30af\u30de\u30fc\u30af\u6e08\u307f\uff1a<strong style="color:var(--amber)">'+n+'\u554f</strong></div>'
+      +(n===0?'<div class="empty-state">\u554f\u984c\u753b\u9762\u3067 \u2606 \u3092\u30bf\u30c3\u30d7\u3059\u308b\u3068\u30d6\u30c3\u30af\u30de\u30fc\u30af\u3067\u304d\u307e\u3059</div>':'');
+  }else if(mode==='topic'){
+    var allCats=[];var seen={};QS.forEach(function(q){if(!seen[q.cat]){seen[q.cat]=1;allCats.push(q.cat);}});allCats.sort();
+    var rows=allCats.map(function(c){
+      var cnt=QS.filter(function(q){return q.cat===c;}).length;
+      var parts=c.split('\u{FF5C}');
+      var label=parts.length>1?parts[1]:c;
+      return '<label class="cat-check-item"><input type="checkbox" value="'+c+'" class="tc"><span>'+label+'</span>'
+        +'<span style="margin-left:auto;font-size:11px;color:var(--text3)">'+cnt+'\u554f</span></label>';
+    }).join('');
+    body.innerHTML='<div style="display:flex;gap:6px;margin-bottom:8px">'
+      +'<button onclick="selAll(true)" style="flex:1;padding:7px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:12px;cursor:pointer">\u5168\u9078\u629e</button>'
+      +'<button onclick="selAll(false)" style="flex:1;padding:7px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:12px;cursor:pointer">\u5168\u89e3\u9664</button>'
+      +'</div><div class="cat-checkboxes">'+rows+'</div>';
+  }else if(mode==='custom'){
+    body.innerHTML='<div class="slider-val" id="sv">10</div>'
+      +'<input type="range" id="cslider" min="1" max="'+QS.length+'" value="10" oninput="document.getElementById(\'sv\').textContent=this.value">'
+      +'<div style="color:var(--text3);font-size:12px;text-align:center;margin-top:8px">\u5168'+QS.length+'\u554f\u304b\u3089\u30e9\u30f3\u30c0\u30e0\u62bd\u51fa</div>';
+  }
+  document.getElementById('filter-modal').classList.add('open');
+}
+function selAll(v){document.querySelectorAll('.tc').forEach(function(c){c.checked=v;});}
+function closeFilter(){document.getElementById('filter-modal').classList.remove('open');}
+
+function startFilter(){
+  var p=loadP();var qs=[];
+  if(currentFilterMode==='wrong'){
+    qs=shuffle(QS.filter(function(q){return p[q.id]&&p[q.id].lastResult==='wrong';}));
+  }else if(currentFilterMode==='frequent'){
+    qs=shuffle(QS.filter(function(q){var r=p[q.id];if(!r)return false;var t=r.correctCount+r.wrongCount;return t>=2&&r.wrongCount/t>=0.5;}));
+  }else if(currentFilterMode==='unanswered'){
+    qs=shuffle(QS.filter(function(q){return !p[q.id]||p[q.id].correctCount===0;}));
+  }else if(currentFilterMode==='bookmark'){
+    qs=shuffle(QS.filter(function(q){return p[q.id]&&p[q.id].bookmarked;}));
+  }else if(currentFilterMode==='topic'){
+    var checked=[];document.querySelectorAll('.tc:checked').forEach(function(c){checked.push(c.value);});
+    qs=shuffle(QS.filter(function(q){return checked.indexOf(q.cat)>=0;}));
+  }else if(currentFilterMode==='custom'){
+    var n=parseInt(document.getElementById('cslider').value)||10;
+    qs=shuffle(QS).slice(0,n);
+  }
+  closeFilter();
+  if(!qs.length){alert('\u5bfe\u8c61\u306e\u554f\u984c\u304c\u3042\u308a\u307e\u305b\u3093');return;}
+  sess.queue=qs.map(function(q){return q.id;});
+  sess.index=0;sess.mode=currentFilterMode;sess.correct=0;sess.total=0;startQuiz();
+}
+
+function startQuiz(){sess.answered=false;showScreen('quiz');renderQ();}
+
+function renderQ(){
+  var qid=sess.queue[sess.index];var q=QS[qid];
+  var total=sess.queue.length;var cur=sess.index+1;
+  document.getElementById('q-cat').textContent=q.cat;
+  document.getElementById('q-cnt').textContent=cur+' / '+total;
+  document.getElementById('q-prog').style.width=(cur/total*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('res-banner').className='result-banner';
+  document.getElementById('res-banner').textContent='';
+  document.getElementById('ans-reveal').className='ans-reveal';
+  document.getElementById('next-btn').className='next-btn';
+  sess.answered=false;
+  var pr=getP(qid);
+  var bb=document.getElementById('bm-btn');
+  bb.textContent=pr.bookmarked?'\u2605':'\u2606';
+  bb.className='bm-btn'+(pr.bookmarked?' on':'');
+  var choices=genChoices(q);sess.choices=choices;
+  var labels=['A','B','C','D'];
+  var container=document.getElementById('choices');container.innerHTML='';
+  choices.forEach(function(c,i){
+    var btn=document.createElement('button');btn.className='choice-btn';
+    btn.innerHTML='<span class="ch-lbl">'+labels[i]+'</span><span class="ch-txt">'+c+'</span>';
+    btn.onclick=(function(ch,question,button){return function(){answerQ(ch,question,button);};})(c,q,btn);
+    container.appendChild(btn);
+  });
+  document.querySelector('.quiz-body').scrollTop=0;
+}
+
+function answerQ(chosen,q,btn){
+  if(sess.answered)return;sess.answered=true;
+  var ok=chosen===q.a;updP(q.id,ok);
+  if(ok)sess.correct++;sess.total++;
+  var banner=document.getElementById('res-banner');
+  banner.textContent=ok?'\u25cb \u6b63\u89e3\uff01':'\u00d7 \u4e0d\u6b63\u89e3';
+  banner.className='result-banner show '+(ok?'ok':'ng');
+  document.getElementById('ar-val').textContent=q.a;
+  document.getElementById('ar-cat').textContent=q.cat;
+  document.getElementById('ans-reveal').className='ans-reveal show';
+  var btns=document.querySelectorAll('.choice-btn');
+  btns.forEach(function(b){
+    var txt=b.querySelector('.ch-txt').textContent;
+    b.disabled=true;
+    if(txt===q.a){b.classList.add('correct');}
+    else if(b===btn&&!ok){b.classList.add('wrong');b.classList.add('shake');}
+    else{b.classList.add('dim');}
+  });
+  var nb=document.getElementById('next-btn');
+  var isLast=sess.index>=sess.queue.length-1;
+  nb.textContent=isLast?'\u7d50\u679c\u3092\u898b\u308b':'\u6b21\u306e\u554f\u984c \u2192';
+  nb.className='next-btn show';
+  document.querySelector('.quiz-body').scrollTop=0;
+}
+
+function nextQ(){
+  if(sess.index>=sess.queue.length-1){showResult();return;}
+  sess.index++;sess.answered=false;renderQ();
+}
+function toggleBm(){
+  var qid=sess.queue[sess.index];var on=toggleBmQ(qid);
+  var bb=document.getElementById('bm-btn');
+  bb.textContent=on?'\u2605':'\u2606';
+  bb.className='bm-btn'+(on?' on':'');
+}
+
+function showResult(){
+  var c=sess.correct;var t=sess.total;var pct=t>0?Math.round(c/t*100):0;
+  var icons=['\uD83D\uDCDA','\uD83D\uDE05','\uD83D\uDE0A','\uD83C\uDFC6'];
+  document.getElementById('res-icon').textContent=pct>=80?icons[3]:pct>=60?icons[2]:pct>=40?icons[1]:icons[0];
+  document.getElementById('res-score').innerHTML=c+' <span>/ '+t+'</span>';
+  document.getElementById('res-lbl').textContent='\u554f\u6b63\u89e3\uff08\u6b63\u7b54\u7387 '+pct+'%\uff09';
+  showScreen('result');
+}
+function retrySession(){sess.queue=shuffle(sess.queue);sess.index=0;sess.correct=0;sess.total=0;startQuiz();}
+
+function renderStats(){
+  var p=loadP();var list=document.getElementById('cs-list');list.innerHTML='';
+  var cd=CHAPTERS.map(function(ch){
+    var qs=QS.filter(function(q){return chapterOf(q)===ch;});
+    var correct=qs.filter(function(q){return p[q.id]&&p[q.id].correctCount>0;}).length;
+    var pct=qs.length>0?correct/qs.length:0;
+    return {ch:ch,n:qs.length,correct:correct,pct:pct};
+  }).filter(function(d){return d.n>0;});
+  cd.forEach(function(d){
+    var color=d.pct>=0.8?'#22c55e':d.pct>=0.5?'#f59e0b':'#3b82f6';
+    var div=document.createElement('div');div.className='cs-item';
+    div.innerHTML='<div class="cs-name">'+d.ch+'</div>'
+      +'<div class="cs-bw"><div class="cs-bf" style="width:'+Math.round(d.pct*100)+'%;background:'+color+'"></div></div>'
+      +'<div class="cs-pct" style="color:'+color+'">'+Math.round(d.pct*100)+'%</div>';
+    list.appendChild(div);
+  });
+  drawRadar(cd);
+}
+
+function drawRadar(cd){
+  var canvas=document.getElementById('radar');var ctx=canvas.getContext('2d');
+  var W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  var n=cd.length;if(n<3)return;
+  var cx=W/2,cy=H/2-10,maxR=Math.min(cx,cy)-40;
+  var step=Math.PI*2/n;
+  function pt(i,r){var a=-Math.PI/2+i*step;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  [0.25,0.5,0.75,1.0].forEach(function(s){
+    ctx.beginPath();
+    for(var i=0;i<n;i++){var pp=pt(i,maxR*s);i===0?ctx.moveTo(pp[0],pp[1]):ctx.lineTo(pp[0],pp[1]);}
+    ctx.closePath();ctx.strokeStyle=s===1?'rgba(46,63,88,1)':'rgba(46,63,88,0.6)';
+    ctx.lineWidth=s===1?1.5:0.8;ctx.stroke();
+  });
+  for(var i=0;i<n;i++){var pp=pt(i,maxR);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(pp[0],pp[1]);ctx.strokeStyle='rgba(46,63,88,0.5)';ctx.lineWidth=0.8;ctx.stroke();}
+  ctx.beginPath();
+  for(var i=0;i<n;i++){var pp=pt(i,maxR*cd[i].pct);i===0?ctx.moveTo(pp[0],pp[1]):ctx.lineTo(pp[0],pp[1]);}
+  ctx.closePath();ctx.fillStyle='rgba(59,130,246,0.2)';ctx.fill();
+  ctx.strokeStyle='#3b82f6';ctx.lineWidth=2;ctx.stroke();
+  for(var i=0;i<n;i++){var pp=pt(i,maxR*cd[i].pct);ctx.beginPath();ctx.arc(pp[0],pp[1],3,0,Math.PI*2);ctx.fillStyle='#3b82f6';ctx.fill();}
+  ctx.fillStyle='#8fa3be';ctx.font='10px -apple-system,sans-serif';ctx.textAlign='center';
+  for(var i=0;i<n;i++){
+    var pp=pt(i,maxR+22);
+    var m=cd[i].ch.match(/\u7b2c(\d+)\u7ae0/);
+    var lbl=m?'\u7b2c'+m[1]+'\u7ae0':cd[i].ch.slice(0,4);
+    ctx.fillText(lbl,pp[0],pp[1]+4);
+  }
+}
+
+function exportData(){
+  var d={progress:loadP(),exportedAt:new Date().toISOString()};
+  var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');
+  a.href=url;a.download='kiho_quiz_backup.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(){
+  var input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=function(e){
+    var file=e.target.files[0];var reader=new FileReader();
+    reader.onload=function(ev){
+      try{var d=JSON.parse(ev.target.result);if(d.progress){saveP(d.progress);alert('\u30c7\u30fc\u30bf\u3092\u8aad\u307f\u8fbc\u307f\u307e\u3057\u305f');renderStats();}}
+      catch(err){alert('\u8aad\u307f\u8fbc\u307f\u306b\u5931\u6557\u3057\u307e\u3057\u305f');}
+    };reader.readAsText(file);
+  };input.click();
+}
+function resetData(){
+  if(confirm('\u5168\u9032\u6357\u30c7\u30fc\u30bf\u3092\u30ea\u30bb\u30c3\u30c8\u3057\u307e\u3059\u304b\uff1f')){
+    localStorage.removeItem(PROG_KEY);renderStats();alert('\u30ea\u30bb\u30c3\u30c8\u3057\u307e\u3057\u305f');
+  }
+}
+
+updateHomeStats();
+showScreen('home');
+document.getElementById('filter-modal').addEventListener('click',function(e){if(e.target===this)closeFilter();});
+
+</script>
+</body>
+</html>
